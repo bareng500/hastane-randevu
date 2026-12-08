@@ -1,0 +1,29 @@
+# Bu dosya, EAS build sırasında hangi dosyaların paketten ÇIKARILACAĞINI tanımlar.
+# Eğer bu dosya varsa, .gitignore göz ardı edilir ve sadece bu dosya kullanılır.
+
+# Standart ignore'lar (normalde .gitignore'da olanlar):
+node_modules/
+.expo/
+dist/
+web-build/
+.DS_Store
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Çevre değişkenleri
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+
+# Service account key — git'te değil, build'de de değil
+firebase-adminsdk-*.json
+*-firebase-adminsdk-*.json
+
+# DİKKAT: google-services.json BURADA LİSTELENMİYOR!
+# Çünkü build sırasında lazım. .gitignore'dan dolayı gizleniyordu, .easignore varlığı bunu override eder.
