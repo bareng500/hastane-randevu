@@ -20,7 +20,7 @@ type Section =
 
 export default function ListScreen() {
   const { familyCode } = useAuth();
-  const { appointments, loading } = useAppointments(familyCode);
+  const { appointments, loading, error } = useAppointments(familyCode);
   const router = useRouter();
   const navigation = useNavigation();
 
@@ -76,6 +76,16 @@ export default function ListScreen() {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  if (error && !appointments.length) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.emptyEmoji}>⚠️</Text>
+        <Text style={styles.emptyTitle}>Bağlantı sorunu</Text>
+        <Text style={styles.emptyText}>{error}</Text>
       </View>
     );
   }

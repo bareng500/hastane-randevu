@@ -61,7 +61,8 @@ export async function getAppointment(
 
 export function subscribeToAppointments(
   familyCode: string,
-  callback: (appointments: Appointment[]) => void
+  callback: (appointments: Appointment[]) => void,
+  onError?: (error: Error) => void
 ): () => void {
   const appointmentsRef = collection(
     db,
@@ -71,13 +72,21 @@ export function subscribeToAppointments(
   );
   const q = query(appointmentsRef, orderBy('dateTime', 'asc'));
 
-  const unsubscribe = onSnapshot(q, (snapshot) => {
-    const appointments: Appointment[] = snapshot.docs.map((d) => ({
-      id: d.id,
-      ...d.data(),
-    })) as Appointment[];
-    callback(appointments);
-  });
+  const unsubscribe = onSnapshot(
+    q,
+    (snapshot) => {
+      const appointments: Appointment[] = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      })) as Appointment[];
+      callback(appointments);
+    },
+    (error) => {
+      // İzin veya ağ hatasında Firestore dinleyiciyi kapatır; çağırana haber ver
+      console.warn('Randevular dinlenemedi:', error);
+      onError?.(error);
+    }
+  );
 
   return unsubscribe;
 }
