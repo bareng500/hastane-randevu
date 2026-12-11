@@ -1,4 +1,4 @@
-import { format, isToday, isTomorrow, isYesterday } from 'date-fns';
+import { format, isThisYear, isToday, isTomorrow, isYesterday } from 'date-fns';
 import { tr } from 'date-fns/locale';
 import { Timestamp } from 'firebase/firestore';
 
@@ -22,7 +22,8 @@ export function formatShort(value: Date | Timestamp): string {
 
 /**
  * "Bugün 14:30", "Yarın 09:00", "5 Mayıs Pazartesi, 14:30" gibi akıllı format.
- * Ay adı her zaman tam yazılır (Mayıs, Haziran...).
+ * Ay adı her zaman tam yazılır (Mayıs, Haziran...). Randevu içinde bulunulan yılda
+ * değilse yıl da eklenir ("5 Mayıs 2025 Pazartesi, 14:30"), böylece yıllar karışmaz.
  */
 export function formatSmart(value: Date | Timestamp): string {
   const date = toDate(value);
@@ -32,7 +33,8 @@ export function formatSmart(value: Date | Timestamp): string {
   if (isTomorrow(date)) return `Yarın ${time}`;
   if (isYesterday(date)) return `Dün ${time}`;
 
-  return format(date, 'd MMMM EEEE, HH:mm', { locale: tr });
+  const pattern = isThisYear(date) ? 'd MMMM EEEE, HH:mm' : 'd MMMM yyyy EEEE, HH:mm';
+  return format(date, pattern, { locale: tr });
 }
 
 /** "YYYY-MM-DD" formatı (takvim için) */
