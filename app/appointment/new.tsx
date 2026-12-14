@@ -95,12 +95,15 @@ export default function NewAppointmentScreen() {
         userName
       );
 
+      // Öneriler yalnızca otomatik tamamlama içindir. Randevu kaydedildikten sonra burada
+      // oluşan bir hata "Kaydedilemedi" uyarısı gösterip kullanıcıyı aynı randevuyu
+      // tekrar kaydetmeye (mükerrer kayda) yöneltmemeli.
       await Promise.all([
         addSuggestion(familyCode, 'memberNames', _member),
         addSuggestion(familyCode, 'hospitals', _hospital),
         addSuggestion(familyCode, 'departments', _department),
         addSuggestion(familyCode, 'doctors', _doctor),
-      ]);
+      ]).catch((err) => console.warn('Öneriler güncellenemedi:', err));
 
       router.back();
     } catch (e: any) {
