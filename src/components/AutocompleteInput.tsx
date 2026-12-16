@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS } from '@/constants';
+import { trLower } from '@/utils/text';
 
 interface Props {
   label: string;
@@ -28,18 +29,17 @@ export function AutocompleteInput({
   const [focused, setFocused] = useState(false);
 
   const filtered = useMemo(() => {
-    const trimmed = value.trim().toLowerCase();
+    const trimmed = trLower(value.trim());
     if (!trimmed) {
       // Boşken tüm önerileri göster (en fazla 5)
       return suggestions.slice(0, 5);
     }
     // Yazılanı içerenleri filtrele, ama tam eşleşeni dışla
     return suggestions
-      .filter(
-        (s) =>
-          s.toLowerCase().includes(trimmed) &&
-          s.toLowerCase() !== trimmed
-      )
+      .filter((s) => {
+        const lower = trLower(s);
+        return lower.includes(trimmed) && lower !== trimmed;
+      })
       .slice(0, 5);
   }, [value, suggestions]);
 

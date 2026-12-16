@@ -7,6 +7,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { Suggestions, SuggestionField } from '@/types';
+import { trLower } from '@/utils/text';
 
 const EMPTY: Suggestions = {
   memberNames: [],
@@ -42,10 +43,9 @@ export async function addSuggestion(
   const data = snap.data() as Suggestions;
   const existing = data[field] || [];
 
-  // Case-insensitive duplicate kontrol
-  const alreadyExists = existing.some(
-    (item) => item.toLowerCase() === trimmed.toLowerCase()
-  );
+  // Büyük/küçük harf duyarsız (Türkçe kurallarıyla) duplicate kontrol
+  const normalized = trLower(trimmed);
+  const alreadyExists = existing.some((item) => trLower(item) === normalized);
   if (alreadyExists) return;
 
   await updateDoc(ref, {

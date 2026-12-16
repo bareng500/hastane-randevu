@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Appointment } from '@/types';
 import { COLORS } from '@/constants';
 import { formatSmart } from '@/utils/date';
+import { trUpper } from '@/utils/text';
 
 interface Props {
   appointment: Appointment;
@@ -19,7 +20,7 @@ export function AppointmentCard({ appointment, onPress }: Props) {
       <View style={styles.row}>
         <View style={styles.memberBadge}>
           <Text style={styles.memberBadgeText}>
-            {appointment.memberName.charAt(0).toUpperCase()}
+            {trUpper(appointment.memberName.charAt(0))}
           </Text>
         </View>
         <View style={styles.flex}>
