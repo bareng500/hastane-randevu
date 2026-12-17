@@ -120,20 +120,35 @@ export default function AppointmentDetailScreen() {
         await cancelLocalReminders(myScheduledIds);
       }
 
+      // Zamanı çoktan geçmiş seçenekler (örn. 18 saat kalan randevuda "1 gün önce")
+      // scheduleLocalReminders tarafından atlanır. Bunları kaydetmek, hiç gelmeyecek
+      // bir bildirimi kurulmuş gibi gösterir; bu yüzden yalnızca kurulabilenleri tut.
+      const aptTime = toDate(appointment.dateTime).getTime();
+      const now = Date.now();
+      const upcoming = selected.filter((m) => aptTime - m * 60 * 1000 > now);
+      const skippedCount = selected.length - upcoming.length;
+
       // Yeni hatırlatıcıları schedule et
-      const newIds = await scheduleLocalReminders(appointment, selected);
+      const newIds = await scheduleLocalReminders(appointment, upcoming);
 
       // Kişisel kaydı güncelle
       await setUserReminders(
         familyCode,
         appointment.id,
         user.uid,
-        selected,
+        upcoming,
         newIds
       );
 
-      setMyReminders(selected);
+      setMyReminders(upcoming);
       setMyScheduledIds(newIds);
+
+      if (skippedCount > 0) {
+        Alert.alert(
+          'Bazı Hatırlatmalar Kurulmadı',
+          `Seçtiğin ${skippedCount} hatırlatmanın zamanı geçtiği için eklenmedi.`
+        );
+      }
     } catch (e: any) {
       Alert.alert('Hata', e?.message || 'Kaydedilemedi.');
     } finally {
